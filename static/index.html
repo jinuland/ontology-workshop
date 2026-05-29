@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OntoForge — 온톨로지 디스커버리 워크샵</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.30.2/cytoscape.min.js"></script>
+<style>
+  :root{
+    --bg:#0d1117; --panel:#121a24; --line:#1f2b3a; --ink:#e8eef6;
+    --muted:#7d8da3; --accent:#34d3a6; --accent2:#5aa9ff; --warn:#f7b955;
+    --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:var(--mono);height:100vh;display:flex;flex-direction:column;overflow:hidden}
+  header{display:flex;align-items:center;gap:14px;padding:12px 18px;
+    border-bottom:1px solid var(--line);background:linear-gradient(180deg,#10202b,#0d1117)}
+  header .logo{font-weight:700;letter-spacing:.5px;font-size:15px}
+  header .logo b{color:var(--accent)}
+  header .status{margin-left:auto;font-size:12px;color:var(--muted)}
+  header .dot{display:inline-block;width:8px;height:8px;border-radius:50%;
+    background:#555;margin-right:6px;vertical-align:middle}
+  header .dot.on{background:var(--accent);box-shadow:0 0 8px var(--accent)}
+  .wrap{flex:1;display:grid;grid-template-columns:260px 1fr 360px;min-height:0}
+  .side{border-right:1px solid var(--line);padding:14px;overflow:auto}
+  .side h3{font-size:11px;text-transform:uppercase;letter-spacing:1px;
+    color:var(--muted);margin:18px 0 8px}
+  .side h3:first-child{margin-top:0}
+  .side select{width:100%;background:#0f1620;border:1px solid var(--line);color:var(--ink);
+    font-family:var(--mono);font-size:12px;border-radius:8px;padding:8px;margin-bottom:8px}
+  .mini{background:#1a2533;border:1px solid var(--line);color:var(--muted);font-size:10px;
+    padding:2px 7px;border-radius:6px;cursor:pointer;font-family:var(--mono);float:right}
+  .pill{cursor:pointer}
+  .pill:hover{border-color:var(--warn);color:var(--warn)}
+  .pill{display:inline-block;padding:3px 9px;border-radius:20px;font-size:11px;
+    border:1px solid var(--line);margin:0 4px 4px 0;color:var(--ink);background:#0f1620}
+  .pill.e{border-color:#1d5e4c;color:var(--accent)}
+  .pill.r{border-color:#274a6e;color:var(--accent2)}
+  #cy{width:100%;height:100%}
+  .center{position:relative;min-height:0}
+  .toggle{position:absolute;top:12px;left:12px;z-index:5;display:flex;
+    background:#0f1620;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .toggle button{background:none;border:none;color:var(--muted);
+    padding:7px 14px;cursor:pointer;font-family:var(--mono);font-size:12px}
+  .toggle button.active{background:var(--accent);color:#05130d;font-weight:700}
+  .right{border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+  .right .qbox{padding:14px;border-bottom:1px solid var(--line)}
+  .right label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+  textarea{width:100%;background:#0f1620;border:1px solid var(--line);color:var(--ink);
+    font-family:var(--mono);font-size:12px;border-radius:8px;padding:9px;resize:vertical;margin-top:6px}
+  button.run{margin-top:8px;background:var(--accent2);color:#02101f;border:none;
+    padding:8px 14px;border-radius:8px;font-weight:700;cursor:pointer;font-family:var(--mono)}
+  button.exp{background:none;border:1px solid var(--line);color:var(--ink);
+    padding:8px 14px;border-radius:8px;cursor:pointer;font-family:var(--mono);margin-top:8px;width:100%}
+  .result{flex:1;overflow:auto;padding:14px;font-size:12px}
+  .result .row{padding:6px 9px;border:1px solid var(--line);border-radius:6px;
+    margin-bottom:6px;background:#0f1620;white-space:pre-wrap;word-break:break-all}
+  .result .err{color:var(--warn)}
+  .inspector{padding:12px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);min-height:80px}
+  .inspector b{color:var(--ink)}
+  .count{color:var(--accent);font-weight:700}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Onto<b>Forge</b> · 온톨로지 디스커버리 워크샵</div>
+  <div class="status"><span class="dot" id="dot"></span><span id="conn">연결 대기</span>
+    &nbsp;|&nbsp; 노드 <span class="count" id="nc">0</span> · 엣지 <span class="count" id="ec">0</span></div>
+</header>
+<div class="wrap">
+  <aside class="side">
+    <h3>워크샵 진행 <button class="mini" onclick="resetGraph()" title="백지에서 시작">⟲ 백지</button></h3>
+    <select id="skill">
+      <option value="extract_entities">1. 엔티티 추출</option>
+      <option value="define_relations">2. 관계 정리</option>
+      <option value="model_properties">3. 속성·이벤트</option>
+      <option value="analyze_gaps">4. 갭 분석</option>
+      <option value="verify_query">5. 쿼리 검증</option>
+      <option value="map_data_sources">6. 데이터 소싱</option>
+    </select>
+    <textarea id="utter" rows="4" placeholder="고객 답변을 받아적으세요. 예: 학생, 학부모, 선생님이 있고 커리큘럼 단원이 있어요"></textarea>
+    <button class="run" style="width:100%" onclick="runSkill()">스킬 실행 → 그래프 반영</button>
+    <div id="skillout" style="font-size:11px;color:var(--muted);margin-top:8px;line-height:1.5"></div>
+
+    <button class="exp" style="margin-top:10px" onclick="exportReport()">📄 워크샵 산출물 3종 생성</button>
+    <div id="reportout" style="font-size:11px;color:var(--muted);margin-top:6px;line-height:1.5"></div>
+
+    <h3>엔티티 (T-Box)</h3><div id="ents"></div>
+    <h3>관계 (T-Box)</h3><div id="rels"></div>
+  </aside>
+  <main class="center">
+    <div class="toggle">
+      <button id="tA" class="active" onclick="setView('abox')">인스턴스 (A-Box)</button>
+      <button id="tT" onclick="setView('tbox')">스키마 (T-Box)</button>
+    </div>
+    <div id="cy"></div>
+  </main>
+  <aside class="right">
+    <div class="qbox">
+      <label>자연어 질문 → openCypher 검증</label>
+      <textarea id="q" rows="3" placeholder="MATCH (s:Student)-[e:COMPLETED]->(c:Curriculum) RETURN s.name, c.title, e.score"></textarea>
+      <button class="run" onclick="runQuery()">쿼리 실행</button>
+      <button class="exp" onclick="exportNeptune()">Neptune 익스포트 (openCypher + CSV)</button>
+    </div>
+    <div class="result" id="res"><div style="color:var(--muted)">쿼리 결과가 여기에 표시됩니다.</div></div>
+    <div class="inspector" id="insp">노드를 클릭하면 속성이 표시됩니다.</div>
+  </aside>
+</div>
+<script>
+let cy, view="abox", lastData={tbox:{entities:{},relations:{}},snapshot:{nodes:[],edges:[]}};
+
+const style=[
+  {selector:'node',style:{'background-color':'#1b2a3a','border-color':'#34d3a6','border-width':2,
+    'label':'data(label)','color':'#e8eef6','font-family':'monospace','font-size':'11px',
+    'text-valign':'center','text-halign':'center','width':46,'height':46,'text-outline-color':'#0d1117','text-outline-width':2}},
+  {selector:'node[type="tbox"]',style:{'background-color':'#10212c','border-color':'#5aa9ff','shape':'round-rectangle','width':90,'height':38}},
+  {selector:'edge',style:{'width':2,'line-color':'#2d3f54','target-arrow-color':'#2d3f54',
+    'target-arrow-shape':'triangle','curve-style':'bezier','label':'data(label)',
+    'font-size':'9px','color':'#7d8da3','text-rotation':'autorotate','text-background-color':'#0d1117','text-background-opacity':1,'text-background-padding':2}},
+  {selector:'.hl',style:{'border-color':'#f7b955','border-width':3,'line-color':'#f7b955','target-arrow-color':'#f7b955'}}
+];
+
+function initCy(){
+  cy=cytoscape({container:document.getElementById('cy'),style,
+    layout:{name:'cose',animate:true,animationDuration:400},
+    wheelSensitivity:0.2});
+  cy.on('tap','node',e=>{
+    const d=e.target.data();
+    document.getElementById('insp').innerHTML=
+      `<b>${d.label}</b> · <span style="color:var(--accent2)">${d.etype||'type'}</span><br>`+
+      Object.entries(d.props||{}).map(([k,v])=>`${k}: <b>${v}</b>`).join('<br>');
+  });
+}
+
+function setView(v){
+  view=v;
+  document.getElementById('tA').classList.toggle('active',v==='abox');
+  document.getElementById('tT').classList.toggle('active',v==='tbox');
+  render();
+}
+
+function render(){
+  const els=[];
+  if(view==='abox'){
+    lastData.snapshot.nodes.forEach(n=>els.push(n));
+    lastData.snapshot.edges.forEach(e=>els.push(e));
+  }else{
+    const ents=lastData.tbox.entities||{}, rels=lastData.tbox.relations||{};
+    Object.keys(ents).forEach(k=>els.push({data:{id:k,label:k,type:'tbox',props:ents[k].properties}}));
+    Object.values(rels).forEach(r=>els.push({data:{id:r.name+':'+r.src+r.dst,
+      source:r.src,target:r.dst,label:r.name+' ('+(r.cardinality||'N:M')+')'}}));
+  }
+  cy.elements().remove();
+  cy.add(els);
+  cy.layout({name:'cose',animate:true,animationDuration:400}).run();
+  document.getElementById('nc').textContent=lastData.snapshot.nodes.length;
+  document.getElementById('ec').textContent=lastData.snapshot.edges.length;
+  renderSidebar();
+}
+
+function renderSidebar(){
+  const ents=lastData.tbox.entities||{}, rels=lastData.tbox.relations||{};
+  document.getElementById('ents').innerHTML=
+    Object.keys(ents).map(k=>`<span class="pill e" title="클릭하면 삭제" onclick="dropItem('entity','${k}')">${k} ✕</span>`).join('')||'<span style="color:var(--muted);font-size:11px">아직 없음</span>';
+  document.getElementById('rels').innerHTML=
+    Object.values(rels).map(r=>`<span class="pill r" title="클릭하면 삭제" onclick="dropItem('relation','${r.name}')">${r.name} ✕</span>`).join('')||'<span style="color:var(--muted);font-size:11px">아직 없음</span>';
+}
+
+async function dropItem(kind,name){
+  if(!confirm(`${name} 을(를) 삭제할까요? (관련 관계도 함께 삭제됩니다)`))return;
+  await fetch('/drop',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({kind,name})});
+}
+
+async function resetGraph(){
+  if(!confirm('그래프를 백지 상태로 초기화할까요? 되돌릴 수 없습니다.'))return;
+  await fetch('/reset',{method:'POST'});
+  document.getElementById('skillout').innerHTML='<span style="color:var(--accent2)">백지 상태로 초기화됨. 새 고객 대화를 시작하세요.</span>';
+}
+
+async function exportReport(){
+  const out=document.getElementById('reportout');
+  out.textContent='생성 중...';
+  const r=await fetch('/export/report',{method:'POST'});
+  const d=await r.json();
+  let html='<span style="color:var(--accent)">산출물 생성 완료</span><br>';
+  if(d.markdown)html+=`✓ Markdown: ${d.markdown}<br>`;
+  if(d.html)html+=`✓ HTML: ${d.html}<br>`;
+  if(d.pdf)html+=`✓ PDF: ${d.pdf}<br>`;else if(d.pdf_error)html+=`<span style="color:var(--warn)">PDF: ${d.pdf_error}</span><br>`;
+  if(d.docx)html+=`✓ docx: ${d.docx}`;else if(d.docx_error)html+=`<span style="color:var(--warn)">docx: ${d.docx_error}</span>`;
+  out.innerHTML=html;
+}
+
+function connect(){
+  const ws=new WebSocket(`ws://${location.host}/ws`);
+  ws.onopen=()=>{document.getElementById('dot').classList.add('on');document.getElementById('conn').textContent='실시간 연결됨';};
+  ws.onclose=()=>{document.getElementById('dot').classList.remove('on');document.getElementById('conn').textContent='재연결 중...';setTimeout(connect,1500);};
+  ws.onmessage=ev=>{lastData=JSON.parse(ev.data);render();};
+}
+
+async function runSkill(){
+  const skill=document.getElementById('skill').value;
+  const text=document.getElementById('utter').value.trim();
+  if(!text)return;
+  const out=document.getElementById('skillout');
+  out.textContent='실행 중...';
+  const r=await fetch('/skill',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({skill,text})});
+  const d=await r.json();
+  if(!d.ok){out.innerHTML=`<span style="color:var(--warn)">오류: ${d.error}</span>`;return;}
+  const src=d.source==='api'?'Claude API':'오프라인 추출기';
+  if(skill==='verify_query'){
+    document.getElementById('q').value=d.cypher;
+    out.innerHTML=`<span style="color:var(--accent2)">[${src}] 쿼리 생성됨 → 우측 결과 확인</span>`;
+    const qr=d.query_result;
+    const box=document.getElementById('res');
+    box.innerHTML=qr.ok?
+      `<div style="color:var(--accent);margin-bottom:8px">✓ ${qr.count}건 · [${(qr.columns||[]).join(', ')}]</div>`+
+      qr.rows.map(row=>`<div class="row">${JSON.stringify(row)}</div>`).join('')||'결과 없음'
+      :`<div class="row err">✗ ${qr.error}</div>`;
+  }else if(skill==='analyze_gaps'){
+    const g=d.result;
+    out.innerHTML=`<span style="color:var(--accent2)">[${src}] 갭 분석</span><br>`+
+      `빠진 엔티티: ${(g.missing_entities||[]).join(', ')||'없음'}<br>`+
+      `빠진 관계: ${(g.missing_relations||[]).map(r=>r.name).join(', ')||'없음'}<br>`+
+      `<span style="color:var(--muted)">${g.rationale||''}</span>`;
+  }else if(skill==='map_data_sources'){
+    const g=d.result;
+    out.innerHTML=`<span style="color:var(--accent2)">[${src}] 데이터 소싱</span><br>`+
+      `보유: ${(g.available||[]).map(a=>a.entity).join(', ')||'없음'}<br>`+
+      `마련 필요: ${(g.to_be_sourced||[]).map(a=>a.entity).join(', ')||'없음'}`;
+  }else{
+    const a=d.applied||{};
+    out.innerHTML=`<span style="color:var(--accent)">[${src}] 반영됨</span> · `+
+      `엔티티 ${a.entities||0} · 관계 ${a.relations||0} · 인스턴스 ${a.instances||0} · 엣지 ${a.edges||0}`;
+  }
+  document.getElementById('utter').value='';
+}
+
+async function runQuery(){
+  const cypher=document.getElementById('q').value.trim();
+  if(!cypher)return;
+  const r=await fetch('/query',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({cypher})});
+  const d=await r.json();
+  const box=document.getElementById('res');
+  if(d.ok){
+    box.innerHTML=`<div style="color:var(--accent);margin-bottom:8px">✓ ${d.count}건 · [${(d.columns||[]).join(', ')}]</div>`+
+      d.rows.map(row=>`<div class="row">${JSON.stringify(row)}</div>`).join('')||'결과 없음';
+  }else{
+    box.innerHTML=`<div class="row err">✗ ${d.error}</div>`;
+  }
+}
+
+async function exportNeptune(){
+  const r=await fetch('/export/neptune',{method:'POST'});
+  const d=await r.json();
+  document.getElementById('res').innerHTML=
+    `<div style="color:var(--accent)">Neptune 익스포트 완료</div>`+
+    `<div class="row">openCypher: ${d.opencypher}</div>`+
+    `<div class="row">nodes CSV: ${d.bulk.nodes}</div>`+
+    `<div class="row">edges CSV: ${d.bulk.edges}</div>`;
+}
+
+initCy();connect();
+</script>
+</body>
+</html>

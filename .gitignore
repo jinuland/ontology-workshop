@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+workshop.kuzu
+workshop.kuzu.wal
+exports/
+.venv/
+*.egg-info/
