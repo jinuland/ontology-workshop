@@ -48,6 +48,47 @@ class OntologyGraph:
         # 메타: 도구가 알고 있는 T-Box (Kùzu 카탈로그 + 우리 메타데이터)
         self.entity_types: dict[str, EntityType] = {}
         self.relation_types: dict[str, RelationType] = {}
+        if not fresh:
+            self._rehydrate()
+
+    def _rehydrate(self) -> None:
+        """기존 Kùzu DB(재시작)에서 T-Box 레지스트리를 카탈로그로 복원.
+        서버 재시작 후에도 스키마/인스턴스가 그대로 살아있도록 한다."""
+        def _rows(q):
+            try:
+                r = self.conn.execute(q)
+            except Exception:  # noqa: BLE001
+                return []
+            out = []
+            while r.has_next():
+                out.append(r.get_next())
+            return out
+
+        tables = _rows("CALL show_tables() RETURN *")  # [id, name, type, db, comment]
+        for row in tables:
+            name, ttype = row[1], row[2]
+            if ttype == "NODE":
+                cols = _rows(f"CALL table_info('{name}') RETURN *")
+                props, pk = {}, "name"
+                for c in cols:  # [property id, name, type, default, primary key]
+                    cname, ctype, is_pk = c[1], c[2], c[4]
+                    if is_pk:
+                        pk = cname
+                    else:
+                        props[cname] = ctype
+                self.entity_types[name] = EntityType(name=name, properties=props,
+                                                     primary_key=pk)
+        for row in tables:
+            name, ttype = row[1], row[2]
+            if ttype == "REL":
+                conn_rows = _rows(f"CALL show_connection('{name}') RETURN *")
+                if not conn_rows:
+                    continue
+                src, dst = conn_rows[0][0], conn_rows[0][1]
+                cols = _rows(f"CALL table_info('{name}') RETURN *")
+                props = {c[1]: c[2] for c in cols}
+                self.relation_types[name] = RelationType(
+                    name=name, src=src, dst=dst, properties=props)
 
     # ---- T-Box 조작 -------------------------------------------------
     def add_entity_type(self, et: EntityType) -> dict:
@@ -74,10 +115,22 @@ class OntologyGraph:
         return {"ok": True, "ddl": ddl, "relation": rt.name}
 
     # ---- A-Box 조작 -------------------------------------------------
+    @staticmethod
+    def _param_ref(key: str, kuzu_type: str) -> str:
+        # Kùzu는 STRING 파라미터를 DATE/TIMESTAMP로 암시적 캐스트하지 않으므로 명시 캐스트
+        if kuzu_type == "DATE":
+            return f"date(${key})"
+        if kuzu_type == "TIMESTAMP":
+            return f"timestamp(${key})"
+        return f"${key}"
+
     def add_instance(self, etype: str, props: dict[str, Any]) -> dict:
         if etype not in self.entity_types:
             return {"ok": False, "error": f"unknown entity type {etype}"}
-        keys = ", ".join(f"{k}: ${k}" for k in props)
+        et = self.entity_types[etype]
+        ptypes = dict(et.properties)
+        ptypes.setdefault(et.primary_key, "STRING")
+        keys = ", ".join(f"{k}: {self._param_ref(k, ptypes.get(k, 'STRING'))}" for k in props)
         self.conn.execute(f"MERGE (n:{etype} {{{keys}}})", parameters=props)
         return {"ok": True, "etype": etype, "props": props}
 
@@ -91,7 +144,9 @@ class OntologyGraph:
         props = props or {}
         setclause = ""
         if props:
-            setclause = " SET " + ", ".join(f"e.{k} = ${k}" for k in props)
+            ptypes = dict(rt.properties or {})
+            setclause = " SET " + ", ".join(
+                f"e.{k} = {self._param_ref(k, ptypes.get(k, 'STRING'))}" for k in props)
         cypher = (
             f"MATCH (a:{rt.src} {{{spk}: $src}}), (b:{rt.dst} {{{dpk}: $dst}}) "
             f"MERGE (a)-[e:{rtype}]->(b){setclause}"
@@ -172,7 +227,8 @@ class OntologyGraph:
                 n = row[0]
                 pk = n.get(et.primary_key)
                 nid = f"{etype}:{pk}"
-                nodes.append({"data": {"id": nid, "label": str(pk),
+                disp = n.get("title") or n.get("name") or pk
+                nodes.append({"data": {"id": nid, "label": str(disp),
                                        "etype": etype, "props": _clean(n)}})
         for rtype, rt in self.relation_types.items():
             spk = self.entity_types[rt.src].primary_key
