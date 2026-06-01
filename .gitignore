@@ -8,3 +8,10 @@ exports/
 .venv/
 *.egg-info/
 .claude/settings.local.json
+
+# 고객 데이터 유출 방지 — 워크샵 산출물/번들은 절대 커밋 금지
+*.zip
+workshop_snapshot.json
+workshop_snapshot.html
+workshop_report.*
+HANDOFF.md
