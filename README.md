@@ -3,6 +3,11 @@
 세일즈 디스커버리 단계에서 고객과 **대화하며 온톨로지를 실시간으로 만들고 검증**하는 로컬 도구.
 합의된 온톨로지는 그대로 Amazon Neptune으로 승격(promote)하여 후속 기술 미팅으로 연결한다.
 
+> **🚀 개발자가 아니어도 바로 쓰려면 → [`START_HERE.md`](./START_HERE.md)**
+> AI 에이전트(Claude Code · Kiro · Amazon Q · Cursor)에 복붙 한 번이면 설치·실행·워크샵까지 자동.
+> 에이전트 공통 지침은 [`AGENTS.md`](./AGENTS.md), 전체 운영 플레이북은
+> [`.claude/skills/ontoforge-workshop/SKILL.md`](./.claude/skills/ontoforge-workshop/SKILL.md).
+
 ## 무엇을 하나
 1. 대화에서 엔티티·관계·속성을 구조화 → **Kùzu(임베디드 property graph)** 에 실시간 반영
 2. 스키마(T-Box) / 인스턴스(A-Box)를 **실시간 그래프로 시각화** (Cytoscape.js)

@@ -23,11 +23,15 @@ openCypher를 만든다. 그 결과를 로컬 OntoForge 서버에 REST로 반영
 - 운영자/고객이 한 말은 화면 피드(`/narrate`)에 남기고, 너의 텍스트 응답은 짧게.
 
 ## 0. 준비 (세션 시작 시 1회)
-프로젝트 경로: `/Users/jinwoop/Deveploment/ontology-workshop`
-
-서버가 떠 있는지 확인하고, 없으면 띄운다:
+**프로젝트 루트** = 이 저장소를 clone 한 디렉터리(`requirements.txt`가 있는 곳).
+경로를 하드코딩하지 마라 — 아래 스니펫은 어느 머신에서도 동작하도록 루트 탐색 +
+venv 부트스트랩(최초 1회, 이미 있으면 통과)까지 포함한다:
 ```bash
-cd /Users/jinwoop/Deveploment/ontology-workshop
+# 1) clone 받은 저장소 루트로 이동
+cd "$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+# 2) 가상환경 + 의존성 (최초 1회만 실제 설치, 이후엔 빠르게 통과)
+python3 -m venv .venv 2>/dev/null; .venv/bin/pip install -q -r requirements.txt
+# 3) 서버가 안 떠 있으면 띄운다
 curl -s http://localhost:8000/snapshot >/dev/null 2>&1 || \
   (PYTHONPATH=src ONTOFORGE_FRESH=1 .venv/bin/uvicorn ontology_workshop.server:app \
    --host 127.0.0.1 --port 8000 > /tmp/ontoforge.log 2>&1 &)
@@ -125,14 +129,27 @@ curl -s -X POST $BASE/narrate -H 'Content-Type: application/json' -d '{
 - `qa` — 쿼리 Q&A. `meta`에 `{cypher, count, columns, rows}`를 넣으면 쿼리/결과 카드로 렌더.
 - `note` / `system` — 메모·안내.
 
-쿼리 검증 패턴(권장): `/query` 결과를 받아 그대로 `qa`로 narrate 한다:
+### ★ qa 카드 필수 규칙 (예외 없음)
+모든 `qa` narration은 아래 두 가지를 **반드시** 포함한다:
+
+1. **`meta.focus` 항상 포함 → "🔍 그래프에서 이 결과만 보기"(Show only this result) 버튼 보장.**
+   결과 행에 해당하는 노드 id(`{etype}:{pk}` 형식)와 그 결과를 이해하는 데 필요한
+   연결 노드(원인 체인: 라우트→존→드라이버 등)를 `ids`에 담고, `label`로 한 줄 설명한다.
+   결과가 0행이어도 빈 메타(`WHERE NOT ...`) 대상 노드를 focus로 보여준다.
+2. **인사이트 + 액션 해석.** 표만 던지지 마라. 같은 카드의 `text`(또는 직후 `note`)에
+   "이 결과가 **어떤 문제를 드러내는가** → **왜** 그런가 → **무엇을 할 수 있는가**(우선순위·ROI)"를
+   비개발자가 바로 행동할 수 있게 1~3문장으로 적는다. 비교·비율·금액 등 **판단 가능한 수치**를
+   RETURN에 함께 뽑아 근거를 보인다(예: 환불액뿐 아니라 환불비율%도).
+
+쿼리 검증 패턴(권장): `/query` 결과를 받아 `qa`로 narrate — focus와 해석을 항상 채운다:
 ```bash
-# 1) 쿼리 실행해서 결과 JSON 확보 → 2) /narrate kind=qa, meta에 cypher/count/columns/rows 채움
+# 1) 쿼리 실행해 결과 JSON 확보 → 2) /narrate kind=qa, meta에 cypher/count/columns/rows + focus
 curl -s -X POST $BASE/narrate -H 'Content-Type: application/json' -d '{
-  "kind":"qa","text":"성적이 낮은 학생과 담당 교사 피드백",
-  "meta":{"cypher":"MATCH (s:Student)... RETURN ...","count":2,
+  "kind":"qa","text":"성적 낮은 학생 — 보강 우선순위는 점수×과목 갭이 큰 쪽부터",
+  "meta":{"cypher":"MATCH (s:Student)... RETURN s.name, c.score, ...","count":2,
           "columns":["s.name","c.score","f.note"],
-          "rows":[["김민수",55,"보강 필요"],["박지훈",45,"기초 반복"]]}}'
+          "rows":[["김민수",55,"보강 필요"],["박지훈",45,"기초 반복"]],
+          "focus":{"label":"보강 필요 학생","ids":["Student:김민수","Student:박지훈"]}}}'
 ```
 
 ## 5. 워크샵 단계 — 5단계 / 3개 게이트 (순서대로, 건너뛰기 금지)
