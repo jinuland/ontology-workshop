@@ -75,6 +75,22 @@
   .qa-res{margin-top:6px;font-size:11px}
   .qa-res .cnt{color:var(--accent);font-weight:700;margin-bottom:4px}
   .qa-res .row{background:#0a0f16;border:1px solid var(--line);border-radius:5px;padding:4px 7px;margin-bottom:3px;word-break:break-all}
+  /* NLQ 4단계 카드: 질문→Cypher→SQL→결과 */
+  .q-badge{display:inline-block;margin:6px 0 2px;font-size:10px;font-weight:700;
+    padding:2px 9px;border-radius:20px;border:1px solid}
+  .q-step{display:flex;align-items:baseline;gap:7px;margin:9px 0 2px}
+  .q-lbl{font-size:11px;font-weight:700;color:#cdd9e8;letter-spacing:.3px}
+  .q-sub{font-size:9.5px;color:var(--muted)}
+  pre.q-cypher{background:#0c1420;border-color:#274a6e;color:#a9d0f5}
+  .q-src{font-size:9.5px;color:#b9a6e6;margin:5px 0 0;font-weight:700;letter-spacing:.3px}
+  pre.q-sql{background:#0a0f16;border-color:#2c2350;color:#d6cdf0;margin-top:2px}
+  .q-blocked{background:#1c1010;border:1px solid #5e2020;border-radius:6px;padding:7px 9px;
+    font-size:11px;color:#f0b0b0;margin:6px 0}
+  .q-alt{background:#0a0f16;border:1px solid var(--line);border-radius:6px;padding:7px 9px;
+    font-size:10.5px;color:#c7d2df;margin:4px 0}
+  .q-alt b{color:#ffd9a8;display:block;margin-bottom:3px;font-size:10px}
+  .q-note{font-size:10.5px;color:#e0c88a;background:#1a160e;border:1px solid #5e4a1d;
+    border-radius:6px;padding:6px 9px;margin:6px 0}
 
   /* ---- 가운데: 그래프 ---- */
   #cy{width:100%;height:100%}
@@ -110,6 +126,118 @@
   .dotc{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle}
   .inspector{font-size:12px;color:var(--muted);line-height:1.6}
   .inspector b{color:var(--ink)}
+
+  /* ---- 페르소나 시뮬레이터 모달 ---- */
+  .modal-bg{position:fixed;inset:0;background:rgba(3,7,12,.72);z-index:50;
+    display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:40px 16px}
+  .modal-bg.open{display:flex}
+  .modal{width:min(920px,96vw);background:var(--panel);border:1px solid var(--line);
+    border-radius:14px;box-shadow:0 24px 64px rgba(0,0,0,.5)}
+  .modal .mh{display:flex;align-items:center;justify-content:space-between;
+    padding:16px 20px;border-bottom:1px solid var(--line)}
+  .modal .mh h2{margin:0;font-size:15px}
+  .modal .mh .sub{font-size:11px;color:var(--muted);margin-top:3px}
+  .modal .x{cursor:pointer;background:none;border:0;color:var(--muted);font-size:20px}
+  .modal .mb{padding:18px 20px}
+  .pf-row{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+  .pf-row .seedb{background:#13243a;border:1px solid #274a6e;color:var(--accent2)}
+  .modal textarea{width:100%;box-sizing:border-box;background:#0d141d;color:var(--ink);
+    border:1px solid var(--line);border-radius:8px;padding:11px;font-size:13px;
+    font-family:inherit;resize:vertical;min-height:62px}
+  .pf-go{background:var(--accent);color:#06121f;border:0;font-weight:700;
+    padding:9px 18px;border-radius:8px;cursor:pointer}
+  .pf-go:disabled{opacity:.5;cursor:wait}
+  .pf-chips{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 0}
+  .pf-chips .ex{font-size:11px;color:var(--muted);background:#0f1620;border:1px solid var(--line);
+    border-radius:14px;padding:4px 10px;cursor:pointer}
+  .pf-chips .ex:hover{border-color:var(--accent);color:var(--ink)}
+  .pcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:16px}
+  .pcard{border:1px solid var(--line);border-radius:11px;padding:13px 14px;background:#0f1620}
+  .pcard h4{margin:0 0 3px;font-size:13px}
+  .pcard .meta{font-size:10px;color:var(--muted);margin-bottom:8px}
+  .pcard .ans{font-size:13px;line-height:1.5;color:var(--ink);margin:8px 0}
+  .pcard .why{font-size:11px;color:var(--muted);line-height:1.5;border-top:1px dashed var(--line);padding-top:7px}
+  .badge{display:inline-block;font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;margin-right:5px}
+  .b-긍정,.b-pos{background:#16361f;color:#5fd98a;border:1px solid #2c6e44}
+  .b-부정,.b-neg{background:#3a1820;color:#f0808f;border:1px solid #7e2c3c}
+  .b-중립,.b-neu{background:#2a2f3a;color:#c2cad6;border:1px solid #3a4150}
+  .b-intent{background:#13243a;color:var(--accent2);border:1px solid #274a6e}
+  .sig{display:inline-block;font-size:10px;color:var(--muted);background:#0d141d;
+    border:1px solid var(--line);border-radius:12px;padding:2px 8px;margin:3px 4px 0 0}
+  .pf-empty{color:var(--muted);font-size:12px;text-align:center;padding:24px}
+
+  /* ---- MEGS Studio: 소스 DB 탐색 / 파이프라인 ---- */
+  header .tools button.wm-btn{border-color:#274a6e;color:var(--accent2)}
+  header .tools button.wm-btn:hover{border-color:var(--accent2);color:var(--ink)}
+  .modal.wide{width:min(1180px,97vw)}
+  .dbx-wrap{display:grid;grid-template-columns:230px 1fr;gap:0;min-height:440px}
+  .dbx-tables{border-right:1px solid var(--line);overflow:auto;max-height:66vh}
+  .dbx-tables .tb{padding:9px 12px;border-bottom:1px solid var(--line);cursor:pointer}
+  .dbx-tables .tb:hover{background:#16212e}
+  .dbx-tables .tb.on{background:#13243a;border-left:3px solid var(--accent2)}
+  .dbx-tables .tb .nm{font-size:12px;color:var(--ink);word-break:break-all}
+  .dbx-tables .tb .ko{font-size:10px;color:var(--muted);margin-top:2px}
+  .dbx-tables .tb .mt{font-size:10px;color:#5a6b80;margin-top:3px}
+  .dbx-tables .lyr{font-size:9px;padding:1px 6px;border-radius:10px;border:1px solid var(--line);color:var(--ink);margin-right:4px;display:inline-flex;align-items:center;gap:4px}
+  .dbx-tables .src-dot{width:7px;height:7px;border-radius:50%;display:inline-block}
+  .dbx-tables .cust-hdr{display:flex;align-items:center;gap:6px;padding:8px 12px 5px;
+    font-size:11px;font-weight:700;color:var(--ink);text-transform:uppercase;letter-spacing:.4px;
+    position:sticky;top:0;background:var(--panel,#0d1117);z-index:2;border-bottom:1px solid var(--line)}
+  .dbx-tables .cust-dot{width:9px;height:9px;border-radius:2px;display:inline-block}
+  .dbx-tables .cust-meta{margin-left:auto;font-size:9px;font-weight:400;color:var(--muted);text-transform:none;letter-spacing:0}
+  .dbx-main{display:flex;flex-direction:column;min-width:0;max-height:66vh}
+  .dbx-head{padding:11px 15px;border-bottom:1px solid var(--line)}
+  .dbx-head h3{margin:0;font-size:14px}
+  .dbx-head .cm{font-size:11px;color:var(--muted);margin-top:3px}
+  .dbx-schema{display:flex;flex-wrap:wrap;gap:5px;padding:10px 15px;border-bottom:1px solid var(--line);max-height:120px;overflow:auto}
+  .dbx-col{font-size:10px;padding:2px 8px;border-radius:12px;border:1px solid var(--line);background:#0f1620;color:var(--muted)}
+  .dbx-col.pk{border-color:var(--accent);color:var(--accent)}
+  .dbx-col .ty{color:#5a6b80;margin-left:4px}
+  .dbx-data{flex:1;overflow:auto;padding:0}
+  table.dbx-tbl{border-collapse:collapse;width:100%;font-size:11px}
+  table.dbx-tbl th{position:sticky;top:0;background:#0f1620;color:var(--accent2);
+    text-align:left;padding:6px 9px;border-bottom:1px solid var(--line);white-space:nowrap;z-index:2}
+  table.dbx-tbl td{padding:5px 9px;border-bottom:1px solid #16212e;color:var(--ink);
+    white-space:nowrap;max-width:210px;overflow:hidden;text-overflow:ellipsis}
+  table.dbx-tbl tr:hover td{background:#101922}
+  .dbx-sql{padding:11px 15px;border-top:1px solid var(--line);display:flex;gap:8px}
+  .dbx-sql textarea{flex:1;background:#0d141d;color:var(--ink);border:1px solid var(--line);
+    border-radius:7px;padding:8px 11px;font-family:var(--mono);font-size:12px;
+    resize:vertical;line-height:1.5;white-space:pre;overflow-wrap:normal;overflow-x:auto}
+  .dbx-sql button{background:var(--accent2);color:#06121f;border:0;font-weight:700;
+    padding:8px 15px;border-radius:7px;cursor:pointer;align-self:stretch;white-space:nowrap}
+  .dbx-examples{display:flex;gap:6px;flex-wrap:wrap;padding:9px 15px 0}
+  .dbx-examples .exq{font-size:10.5px;color:var(--accent2);background:#0f1620;
+    border:1px solid #274a6e;border-radius:13px;padding:4px 10px;cursor:pointer;white-space:nowrap}
+  .dbx-examples .exq:hover{border-color:var(--accent2);color:var(--ink);background:#13243a}
+  .dbx-examples .exq b{color:var(--muted);font-weight:400;margin-right:4px}
+
+  /* 파이프라인 스텝퍼 */
+  .pipe{display:flex;flex-direction:column;gap:0}
+  .pstep{display:flex;gap:14px;padding:16px 4px;border-bottom:1px solid var(--line)}
+  .pstep:last-child{border-bottom:0}
+  .pstep .num{flex:0 0 34px;height:34px;border-radius:50%;border:2px solid var(--line);
+    display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--muted)}
+  .pstep.done .num{border-color:var(--accent);color:var(--accent);background:#0f1f1a}
+  .pstep.active .num{border-color:var(--accent2);color:var(--accent2)}
+  .pstep .body{flex:1;min-width:0}
+  .pstep .body h4{margin:0 0 3px;font-size:13px}
+  .pstep .body p{margin:0 0 8px;font-size:11px;color:var(--muted);line-height:1.5}
+  .pstep .go{background:var(--accent);color:#06121f;border:0;font-weight:700;
+    padding:7px 15px;border-radius:7px;cursor:pointer;font-family:var(--mono);font-size:12px}
+  .pstep .go:disabled{opacity:.45;cursor:not-allowed}
+  .pstep .out{margin-top:9px;font-size:11px;color:var(--ink);background:#0a0f16;
+    border:1px solid var(--line);border-radius:7px;padding:9px 11px;white-space:pre-wrap;
+    max-height:180px;overflow:auto;display:none}
+  .pstep .out.on{display:block}
+  .pstep .out .kv{color:var(--accent)}
+  .pipe-nl{border-top:1px solid var(--line);padding-top:14px;margin-top:6px}
+  .pipe-nl h4{margin:0 0 8px;font-size:13px}
+  .nlq-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:9px}
+  .nlq-chips .ex{font-size:11px;color:var(--muted);background:#0f1620;border:1px solid var(--line);
+    border-radius:14px;padding:4px 10px;cursor:pointer}
+  .nlq-chips .ex:hover{border-color:var(--accent);color:var(--ink)}
+  .nlq-res{margin-top:10px}
 </style>
 </head>
 <body>
@@ -126,6 +254,10 @@
     <button onclick="downloadZip()" data-i18n-title="ttZip" title="보고서+스냅샷+Neptune 묶음 ZIP 다운로드">⬇ ZIP</button>
     <button onclick="exportNeptune()" data-i18n-title="ttNeptune" title="Neptune 익스포트">⤓ Neptune</button>
     <!--/SRVBTNS-->
+    <span style="width:1px;background:var(--line);align-self:stretch"></span>
+    <button onclick="openDbx()" class="wm-btn" title="내부 소스 DB 탐색 (게임 DW)">🗄 <span>소스DB</span></button>
+    <button onclick="openPipe()" class="wm-btn" title="메타 생성 → 온톨로지 자동 승격 파이프라인">⚙ <span>파이프라인</span></button>
+    <button onclick="openPersona()" title="게임 유저 페르소나 시뮬레이터">🎭 <span data-i18n="btnPersona">페르소나</span></button>
     <span style="width:1px;background:var(--line);align-self:stretch"></span>
     <span class="lang-dd" id="langDd">
       <button class="trigger" onclick="toggleLangMenu(event)" title="언어 / Language / 言語">🌐 <span id="langCur">KO</span> ▾</button>
@@ -180,6 +312,123 @@
   </aside>
 </div>
 
+<!-- 페르소나 시뮬레이터 모달 -->
+<div class="modal-bg" id="personaModal" onclick="if(event.target===this)closePersona()">
+  <div class="modal">
+    <div class="mh">
+      <div>
+        <h2>🎭 <span data-i18n="pmTitle">게임 유저 페르소나 시뮬레이터</span></h2>
+        <div class="sub" data-i18n="pmSub">플레이·구매·커뮤니티 그래프로 정의한 페르소나가, 이벤트에 어떻게 반응할지 예측합니다</div>
+      </div>
+      <button class="x" onclick="closePersona()">✕</button>
+    </div>
+    <div class="mb">
+      <div class="pf-row">
+        <button class="seedb" onclick="seedPersona()" data-i18n="pmSeed">⛁ 데모 그래프 적재</button>
+        <span id="pmStatus" style="font-size:11px;color:var(--muted)"></span>
+      </div>
+      <textarea id="pmEvent" placeholder="이벤트를 입력하세요 — 예: 신규 캐시아이템: 확률형 전설 강화 주문서 50,000원"></textarea>
+      <div class="pf-chips" id="pmExamples">
+        <span class="ex" onclick="pmFill(this)">신규 캐시아이템: 확률형 전설 강화 주문서 50,000원</span>
+        <span class="ex" onclick="pmFill(this)">마케팅: 인기 애니 콜라보 시즌 한정 스킨 번들 22,000원</span>
+        <span class="ex" onclick="pmFill(this)">신규: 시즌 배틀패스 9,900원, 무료 트랙도 대폭 강화</span>
+        <span class="ex" onclick="pmFill(this)">신규 서비스: 길드 대항전 랭킹 시즌 오픈</span>
+      </div>
+      <div class="pf-row" style="margin-top:12px">
+        <button class="pf-go" id="pmGo" onclick="runPersonaSim()" data-i18n="pmGo">▶ 페르소나별 예상 답변</button>
+      </div>
+      <div class="pcards" id="pmCards"><div class="pf-empty" data-i18n="pmEmpty">데모 그래프를 적재한 뒤 이벤트를 입력하고 실행하세요.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 소스 DB 탐색 모달 ===== -->
+<div class="modal-bg" id="dbxModal" onclick="if(event.target===this)closeDbx()">
+  <div class="modal wide">
+    <div class="mh">
+      <div>
+        <h2>🗄 소스 데이터 탐색 <span style="font-size:11px;color:var(--muted)">— 이종 소스 (RDB · Snowflake · S3/Glue)</span></h2>
+        <div class="sub">고객 데이터가 여러 소스에 흩어져 있는 상황을 재현. 커넥터가 각 소스 스키마를 하베스트해 온톨로지(시맨틱 레이어)로 승격합니다.</div>
+      </div>
+      <button class="x" onclick="closeDbx()">✕</button>
+    </div>
+    <div class="mb" style="padding:0">
+      <div class="pf-row" style="padding:11px 16px 0">
+        <button class="seedb" onclick="seedDb()">⛁ 소스 DB 시드</button>
+        <span id="dbxStatus" style="font-size:11px;color:var(--muted)"></span>
+      </div>
+      <div class="dbx-wrap">
+        <div class="dbx-tables" id="dbxTables"><div class="pf-empty">시드 후 테이블이 표시됩니다.</div></div>
+        <div class="dbx-main">
+          <div class="dbx-head"><h3 id="dbxTblName">테이블을 선택하세요</h3><div class="cm" id="dbxTblCm"></div></div>
+          <div class="dbx-schema" id="dbxSchema"></div>
+          <div class="dbx-data" id="dbxData"></div>
+          <div class="dbx-examples" id="dbxExamples"></div>
+          <div class="dbx-sql">
+            <textarea id="dbxSql" rows="3" spellcheck="false" placeholder="SELECT ... (SELECT/WITH만 허용 · Ctrl/Cmd+Enter로 실행) 예: SELECT GAME_ID, SUM(PAYMT_AMT) FROM COMN_SALES_TXN GROUP BY GAME_ID" onkeydown="if((event.metaKey||event.ctrlKey)&&event.key==='Enter'){event.preventDefault();runDbxSql();}"></textarea>
+            <button onclick="runDbxSql()">▶ 실행</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 파이프라인 모달 (메타→온톨로지 승격) ===== -->
+<div class="modal-bg" id="pipeModal" onclick="if(event.target===this)closePipe()">
+  <div class="modal wide">
+    <div class="mh">
+      <div>
+        <h2>⚙ 온톨로지 자동 생성 파이프라인</h2>
+        <div class="sub">소스 DB → 메타 생성 → 온톨로지 추론 → 시맨틱 레이어 → 자연어→SQL (데이터는 원본 DW에 그대로)</div>
+      </div>
+      <button class="x" onclick="closePipe()">✕</button>
+    </div>
+    <div class="mb">
+      <div class="pipe">
+        <div class="pstep" id="ps1"><div class="num">1</div><div class="body">
+          <h4>내부 소스 DB 준비</h4>
+          <p>게임 DW(매출·유저·캐릭터·디바이스·아이템·재화) SQLite를 시드합니다. = MEGS Studio 운영 DB / DB Info Source.</p>
+          <button class="go" onclick="pipeSeed()">⛁ 소스 DB 시드</button>
+          <div class="out" id="po1"></div></div></div>
+        <div class="pstep" id="ps2"><div class="num">2</div><div class="body">
+          <h4>Meta Generate Agent — 메타데이터 생성</h4>
+          <p>DB의 테이블·컬럼·역할(식별자/FK/차원/측정값/시점/플래그)을 자동 수집합니다. = MEGS Studio Meta Generation.</p>
+          <button class="go" onclick="pipeMeta()" disabled>⚙ 메타 생성</button>
+          <div class="out" id="po2"></div></div></div>
+        <div class="pstep" id="ps3"><div class="num">3</div><div class="body">
+          <h4>온톨로지 추론 — 엔티티/관계 도출</h4>
+          <p>메타의 PK·공유키를 근거로 엔티티와 관계를 추론합니다. = MEGS Studio가 아직 안 한 온톨로지 기반 모델링.</p>
+          <button class="go" onclick="pipeInfer()" disabled>🧠 온톨로지 추론</button>
+          <div class="out" id="po3"></div></div></div>
+        <div class="pstep" id="ps4"><div class="num">4</div><div class="body">
+          <h4>시맨틱 레이어 구축 — 스키마(T-Box) + 매핑</h4>
+          <p>엔티티→테이블·속성→컬럼·관계→조인키 매핑만 만듭니다. 데이터는 원본 DW에 그대로 두고, 그래프엔 스키마만 표시됩니다.</p>
+          <button class="go" onclick="pipePromote()" disabled>🔗 시맨틱 레이어 구축</button>
+          <div class="out" id="po4"></div></div></div>
+      </div>
+      <div class="pipe-nl">
+        <h4>5 · 자연어 → SQL 생성 → 원본 DW 실행</h4>
+        <div class="nlq-chips" id="nlqChips">
+          <span class="ex" onclick="nlqFill(this)">과금 유저(PU)의 평균 누적 결제액은?</span>
+          <span class="ex" onclick="nlqFill(this)">가장 매출이 높은 게임 TOP은?</span>
+          <span class="ex" onclick="nlqFill(this)">전설(LEGEND) 등급 아이템을 구매한 결제 건수는?</span>
+          <span class="ex" onclick="nlqFill(this)">유저별 보유 캐릭터 수 상위 5명은?</span>
+          <span class="ex" onclick="nlqFill(this)">게임별 ARPPU(과금자 1인당 평균 결제액)는?</span>
+          <span class="ex" onclick="nlqFill(this)">아이템별 매출 랭킹은?</span>
+          <span class="ex" onclick="nlqFill(this)">고래(고액 결제) 유저는 누구야?</span>
+          <span class="ex" onclick="nlqFill(this)">유저 유형별 캐릭터 수와 결제 상관은?</span>
+        </div>
+        <div class="dbx-sql" style="padding:0">
+          <input id="nlqInput" placeholder="자연어로 질문하세요 — 온톨로지 그래프에서 답을 찾습니다">
+          <button onclick="runNlq()">▶ 질의</button>
+        </div>
+        <div class="nlq-res" id="nlqRes"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
 let cy, view="abox", lastData={tbox:{entities:{},relations:{}},snapshot:{nodes:[],edges:[]}};
 
@@ -203,7 +452,11 @@ const I18N={
     confReset:"그래프를 백지 상태로 초기화할까요? 되돌릴 수 없습니다.",
     repGenTitle:"보고서 생성 중", repGenBody:"잠시만요…",
     repDoneTitle:"보고서 생성 완료", repDoneBody:"새 탭에서 보고서를 엽니다. (exports/report/)",
-    nepTitle:"Neptune 익스포트" },
+    nepTitle:"Neptune 익스포트",
+    btnPersona:"페르소나", pmTitle:"게임 유저 페르소나 시뮬레이터",
+    pmSub:"플레이·구매·커뮤니티 그래프로 정의한 페르소나가, 이벤트에 어떻게 반응할지 예측합니다",
+    pmSeed:"⛁ 데모 그래프 적재", pmGo:"▶ 페르소나별 예상 답변",
+    pmEmpty:"데모 그래프를 적재한 뒤 이벤트를 입력하고 실행하세요." },
   en:{ subtitle:"Ontology Discovery Workshop",
     btnFeed:"◧ Feed", btnState:"State ◨", ttFeed:"Toggle conversation feed", ttState:"Toggle status panel",
     btnReset:"⟲ Reset", btnResetT:"Reset", ttReset:"Start from blank",
@@ -222,7 +475,11 @@ const I18N={
     confReset:"Reset the graph to blank? This cannot be undone.",
     repGenTitle:"Generating report", repGenBody:"One moment…",
     repDoneTitle:"Report ready", repDoneBody:"Opening the report in a new tab. (exports/report/)",
-    nepTitle:"Neptune export" },
+    nepTitle:"Neptune export",
+    btnPersona:"Personas", pmTitle:"Game Player Persona Simulator",
+    pmSub:"Personas defined from play / purchase / community graphs predict how they'd react to an event",
+    pmSeed:"⛁ Load demo graph", pmGo:"▶ Predicted answer per persona",
+    pmEmpty:"Load the demo graph, then enter an event and run." },
   ja:{ subtitle:"オントロジー・ディスカバリー・ワークショップ",
     btnFeed:"◧ 会話", btnState:"状態 ◨", ttFeed:"会話フィードの開閉", ttState:"状態パネルの開閉",
     btnReset:"⟲ 初期化", btnResetT:"初期化", ttReset:"白紙から開始",
@@ -241,7 +498,11 @@ const I18N={
     confReset:"グラフを白紙に初期化しますか？元に戻せません。",
     repGenTitle:"レポート生成中", repGenBody:"少々お待ちください…",
     repDoneTitle:"レポート生成完了", repDoneBody:"新しいタブでレポートを開きます。(exports/report/)",
-    nepTitle:"Neptuneエクスポート" },
+    nepTitle:"Neptuneエクスポート",
+    btnPersona:"ペルソナ", pmTitle:"ゲームユーザー・ペルソナ・シミュレーター",
+    pmSub:"プレイ・購入・コミュニティのグラフで定義したペルソナが、イベントにどう反応するかを予測します",
+    pmSeed:"⛁ デモグラフを読込", pmGo:"▶ ペルソナ別の予想回答",
+    pmEmpty:"デモグラフを読み込んでから、イベントを入力して実行してください。" },
 };
 let LANG=(localStorage.getItem("of_lang")||(navigator.language||"ko").slice(0,2));
 if(!I18N[LANG]) LANG="ko";
@@ -281,8 +542,22 @@ const _colorReg={}; let _colorNext=0;
 function registerTypes(types){
   (types||[]).forEach(t=>{ if(t && !(t in _colorReg)){ _colorReg[t]=genColor(_colorNext); _colorNext++; } });
 }
+// 소스별 색: 시맨틱 레이어의 소스 레지스트리 색을 엔티티 타입에 매핑.
+// entity → source 색을 우선 사용(같은 소스는 같은 색군). 없으면 타입별 색 폴백.
+let _srcColor={};   // sourceId -> hex
+function loadSourceColors(){
+  const reg=(lastData.tbox&&lastData.tbox.source_registry&&lastData.tbox.source_registry.sources)||[];
+  reg.forEach(s=>{ if(s.id&&s.color) _srcColor[s.id]=s.color; });
+}
+function sourceColorForEntity(etype){
+  const ents=(lastData.tbox&&lastData.tbox.entities)||{};
+  const sid=ents[etype]&&ents[etype].source;
+  return sid&&_srcColor[sid] ? _srcColor[sid] : null;
+}
 function colorFor(etype){
   if(!etype) return PALETTE[0];
+  const sc=sourceColorForEntity(etype);   // 소스 색 우선
+  if(sc) return sc;
   if(etype in _colorReg) return _colorReg[etype];
   let h=0; for(const ch of etype) h=(h*31+ch.charCodeAt(0))>>>0;  // 미등록 폴백도 충돌 없는 생성색
   return genColor(h%997);
@@ -316,6 +591,10 @@ const style=[
   {selector:'edge',style:{'width':2,'line-color':'#3a506b','target-arrow-color':'#3a506b',
     'target-arrow-shape':'triangle','curve-style':'bezier','label':edgeLabel,
     'font-size':'9px','color':'#aebcd0','text-rotation':'autorotate','text-background-color':'#0d1117','text-background-opacity':0.92,'text-background-padding':3}},
+  /* 크로스소스(교차 소스) 관계: 점선 + 전략별 색. pushdown은 동일소스라 실선 유지 */
+  {selector:'edge[?cross]',style:{'line-style':'dashed','width':2.5}},
+  {selector:'edge[strategy="client_side"]',style:{'line-color':'#f7b955','target-arrow-color':'#f7b955'}},
+  {selector:'edge[strategy="blocked"]',style:{'line-color':'#ef5f5f','target-arrow-color':'#ef5f5f','width':3}},
   {selector:'.hl',style:{'border-color':'#f7b955','border-width':3,'line-color':'#f7b955','target-arrow-color':'#f7b955'}},
   /* 초점(focus): 매칭된 노드만 강조, 나머지는 흐리게 / 숨김 */
   {selector:'.focus',style:{'border-color':'#ffffff','border-width':4,
@@ -332,8 +611,10 @@ function initCy(){
   cy.on('tap','node',e=>{
     const d=e.target.data();
     lastSelection={kind:'node',d};
+    const srcLine=d.srcLabel?`<span style="color:${colorFor(d.etype)}">◆ ${d.srcLabel}</span>${d.table?` · <code>${d.table}</code>`:''}${d.dialect?` · ${d.dialect}`:''}<br>`:'';
     document.getElementById('insp').innerHTML=
       `<b>${d.label}</b> · <span style="color:${colorFor(d.etype)}">${d.etype||t('type')}</span><br>`+
+      srcLine+
       (Object.entries(d.props||{}).map(([k,v])=>`${k}: <b>${v}</b>`).join('<br>')||t('noProps'));
   });
   // 엣지 클릭 → 관계 속성(점수 등) 표시
@@ -341,9 +622,12 @@ function initCy(){
     const d=e.target.data();
     lastSelection={kind:'edge',d};
     const props=Object.entries(d.props||{}).map(([k,v])=>`${k}: <b>${v}</b>`).join('<br>')||t('noProps');
+    const stratMap={pushdown:'✅ Pushdown (동일 소스)',client_side:'⚠︎ 클라이언트 병합 (교차 소스)',blocked:'⛔ 조인 차단 (이종 소스)'};
+    const stratLine=d.strategy?`<span style="color:${d.strategy==='blocked'?'#ef5f5f':d.strategy==='client_side'?'#f7b955':'#7dd3fc'}">${stratMap[d.strategy]||d.strategy}</span>${d.cross?` · ${d.fromSrc} ⇄ ${d.toSrc}`:''}<br>`:'';
     document.getElementById('insp').innerHTML=
       `<b style="color:var(--accent2)">${d.label}</b> <span style="color:var(--muted)">${t('relation')}</span><br>`+
-      `<span style="color:var(--muted)">${(d.source||'').split(':').pop()} → ${(d.target||'').split(':').pop()}</span><br>`+props;
+      `<span style="color:var(--muted)">${(d.source||'').split(':').pop()} → ${(d.target||'').split(':').pop()}</span><br>`+
+      stratLine+props;
     cy.elements().removeClass('hl'); e.target.addClass('hl');
   });
   cy.on('tap',e=>{ if(e.target===cy) cy.elements().removeClass('hl'); });
@@ -395,6 +679,7 @@ function setView(v){
 }
 
 function render(){
+  loadSourceColors();                                      // 소스 레지스트리 색 로드
   registerTypes(Object.keys(lastData.tbox.entities||{}));  // tbox 순서대로 색 고정
   const els=[];
   if(view==='abox'){
@@ -402,13 +687,30 @@ function render(){
     lastData.snapshot.edges.forEach(e=>els.push(e));
   }else{
     const ents=lastData.tbox.entities||{}, rels=lastData.tbox.relations||{};
-    Object.keys(ents).forEach(k=>els.push({data:{id:k,label:k,type:'tbox',etype:k,props:ents[k].properties}}));
-    Object.values(rels).forEach(r=>els.push({data:{id:r.name+':'+r.src+r.dst,
-      source:r.src,target:r.dst,label:r.name+' ('+(r.cardinality||'N:M')+')'}}));
+    Object.keys(ents).forEach(k=>els.push({data:{id:k,label:k,type:'tbox',etype:k,
+      props:ents[k].properties, srcId:ents[k].source, srcLabel:ents[k].source_label,
+      table:ents[k].table, dialect:ents[k].dialect}}));
+    Object.values(rels).forEach(r=>{
+      const strat=r.strategy||'';
+      const badge=strat==='pushdown'?' ✅':strat==='client_side'?' ⚠︎':strat==='blocked'?' ⛔':'';
+      els.push({data:{id:r.name+':'+r.src+r.dst,
+        source:r.src,target:r.dst,label:r.name+badge,
+        cross:!!r.cross_source, strategy:strat,
+        fromSrc:r.from_source,toSrc:r.to_source}});
+    });
   }
   cy.elements().remove();
   cy.add(els);
-  cy.layout({name:'cose',animate:true,animationDuration:400}).run();
+  cy.resize();
+  // 노드 수가 적은 T-Box(스키마)는 애니메이션 없이 즉시 배치+fit → 초기 로드 시 뷰포트 밖 튐 방지.
+  var _animate = els.length > 40;
+  var _lay=cy.layout({name:'cose',animate:_animate,animationDuration:400,fit:true,padding:40});
+  _lay.on('layoutstop',function(){
+    try{ cy.resize(); cy.fit(undefined,40); }catch(e){}
+    setTimeout(function(){ try{ cy.resize(); cy.fit(undefined,40); }catch(e){} },120);
+  });
+  _lay.run();
+  if(!_animate){ try{ cy.resize(); cy.fit(undefined,40); }catch(e){} }
   updateSummary();
   // 그래프가 갱신돼도 진행 중이던 초점은 유지
   if(focusState && view==='abox') applyFocus(focusState.ids, focusState.label);
@@ -458,13 +760,43 @@ function buildFeedEl(it){
   if(it.title) inner+=`<span>${esc(it.title)}</span>`;
   inner+=`<span class="ts">${it.ts||''}</span></div>`;
 
-  if(kind==='qa'){
+  if(kind==='qa' || (kind==='note' && (it.meta||{}).cypher)){
     const m=it.meta||{};
+    // ① 자연어 질문
     inner+=`<div class="body">${md(it.text||it.title||'')}</div>`;
-    if(m.cypher) inner+=`<pre>${esc(m.cypher)}</pre>`;
-    if(m.count!=null){
+    // 전략 배지
+    if(m.strategy){
+      const sb={pushdown:['✅','Pushdown · 단일 소스','#1f6f43'],
+                client_side:['⚠︎','클라이언트 병합 · 교차 소스','#8a6100'],
+                blocked:['⛔','조인 차단 · 이종 소스','#8a2020']}[m.strategy];
+      if(sb) inner+=`<div class="q-badge" style="background:${sb[2]}22;border-color:${sb[2]}66;color:${sb[2]}">${sb[0]} ${sb[1]}</div>`;
+    }
+    // ② openCypher (온톨로지 그래프 질의)
+    if(m.cypher){
+      inner+=`<div class="q-step"><span class="q-lbl">◆ openCypher</span><span class="q-sub">온톨로지 그래프 질의</span></div>`;
+      inner+=`<pre class="q-cypher">${esc(m.cypher)}</pre>`;
+    }
+    // ③ 생성된 SQL (소스별 · dialect)
+    if(m.sqls && m.sqls.length){
+      inner+=`<div class="q-step"><span class="q-lbl">▸ 생성 SQL</span><span class="q-sub">시맨틱 레이어 → dialect 컴파일</span></div>`;
+      m.sqls.forEach(s=>{
+        inner+=`<div class="q-src">${esc(s.source||'')}${s.dialect?` · ${esc(s.dialect)}`:''}</div>`;
+        inner+=`<pre class="q-sql">${esc(s.sql||'')}</pre>`;
+      });
+    }
+    // ③' 차단(blocked): SQL 대신 사유 + 대안
+    if(m.strategy==='blocked'){
+      if(m.error) inner+=`<div class="q-blocked">${esc(m.error)}</div>`;
+      const alts=(m.alternative&&m.alternative.suggestions)||[];
+      if(alts.length) inner+=`<div class="q-alt"><b>대안</b>${alts.map(a=>`<div>${esc(a)}</div>`).join('')}</div>`;
+    }
+    // 병합 노트(client_side)
+    if(m.merge_note) inner+=`<div class="q-note">${esc(m.merge_note)}</div>`;
+    // ④ 결과 rows
+    if(m.count!=null && m.strategy!=='blocked'){
+      inner+=`<div class="q-step"><span class="q-lbl">▤ 결과</span><span class="q-sub">원본 소스 실행</span></div>`;
       inner+=`<div class="qa-res"><div class="cnt">✓ ${m.count} ${t('rows')}${m.columns?' · ['+m.columns.join(', ')+']':''}</div>`;
-      (m.rows||[]).slice(0,8).forEach(r=>inner+=`<div class="row">${esc(typeof r==='string'?r:JSON.stringify(r))}</div>`);
+      (m.rows||[]).slice(0,8).forEach(r=>inner+=`<div class="row">${esc(typeof r==='string'?r:(Array.isArray(r)?r.join(' · '):JSON.stringify(r)))}</div>`);
       inner+=`</div>`;
     }
     // meta.focus.ids 가 있으면 그래프에 바로 투영하는 버튼
@@ -553,6 +885,212 @@ function loadPanels(){
   panelState.left = localStorage.getItem('of_panel_left')!=='0';
   panelState.right = localStorage.getItem('of_panel_right')!=='0';
   applyPanels();
+}
+
+// ---- 페르소나 시뮬레이터 ----
+function openPersona(){ document.getElementById('personaModal').classList.add('open'); refreshPersonaStatus(); }
+function closePersona(){ document.getElementById('personaModal').classList.remove('open'); }
+function pmFill(el){ document.getElementById('pmEvent').value = el.textContent.trim(); }
+
+async function refreshPersonaStatus(){
+  try{
+    const r = await fetch('/persona/list'); const d = await r.json();
+    const n = (d.personas||[]).length;
+    document.getElementById('pmStatus').textContent =
+      n ? `현재 페르소나 ${n}개 적재됨` : '적재된 페르소나 없음 — 데모 그래프를 적재하세요';
+  }catch(e){ document.getElementById('pmStatus').textContent=''; }
+}
+async function seedPersona(){
+  const s=document.getElementById('pmStatus'); s.textContent='적재 중…';
+  const r=await fetch('/persona/seed',{method:'POST'}); const d=await r.json();
+  s.textContent=`적재 완료 · 노드 ${d.nodes} · 엣지 ${d.edges}`;
+  document.getElementById('pmCards').innerHTML=
+    '<div class="pf-empty">이벤트를 입력하고 ▶ 버튼을 누르세요.</div>';
+}
+async function runPersonaSim(){
+  const ev=document.getElementById('pmEvent').value.trim();
+  if(!ev){ document.getElementById('pmEvent').focus(); return; }
+  const go=document.getElementById('pmGo'); go.disabled=true; go.textContent='시뮬레이션 중…';
+  const cards=document.getElementById('pmCards');
+  cards.innerHTML='<div class="pf-empty">페르소나별 반응을 예측하는 중…</div>';
+  try{
+    const r=await fetch('/persona/feedback',{method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({event:ev,narrate:true})});
+    const d=await r.json();
+    if(!d.ok){ cards.innerHTML=`<div class="pf-empty">${esc(d.error||'실패')}</div>`; return; }
+    if(!d.results.length){ cards.innerHTML='<div class="pf-empty">페르소나가 없습니다. 데모 그래프를 먼저 적재하세요.</div>'; return; }
+    cards.innerHTML=d.results.map(personaCard).join('');
+  }catch(e){ cards.innerHTML=`<div class="pf-empty">${esc(String(e))}</div>`; }
+  finally{ go.disabled=false; go.textContent='▶ 페르소나별 예상 답변'; }
+}
+function personaCard(res){
+  const p=res.prediction||{}; const b=res.context||{};
+  const st=p.stance||'중립';
+  const sigs=(p.key_signals||[]).map(s=>`<span class="sig">${esc(s)}</span>`).join('');
+  const genres=(b.top_genres||[]).join(', ');
+  const buys=(b.purchase_types||[]).join('/')||'구매이력 없음';
+  return `<div class="pcard">
+    <h4>${esc(res.persona)}</h4>
+    <div class="meta">장르 ${esc(genres||'-')} · 구매 ${esc(buys)} · 누적결제 ${(b.lifetime_spend_avg||0).toLocaleString()}원</div>
+    <div><span class="badge b-${esc(st)}">${esc(st)}</span><span class="badge b-intent">구매의향 ${esc(p.purchase_intent||'-')}</span></div>
+    <div class="ans">“${esc(p.answer||'')}”</div>
+    <div class="why"><b>근거</b> ${esc(p.reasoning||'')}<br>${sigs}</div>
+  </div>`;
+}
+
+/* ===== 소스 DB 탐색 ===== */
+let DBX_CUR=null;
+function openDbx(){ document.getElementById('dbxModal').classList.add('open'); loadDbxTables(); renderDbxExamples(); }
+// 복잡 예시 쿼리 (샘플·조인·집계·CTE·서브쿼리)
+var DBX_EXAMPLES = [
+  { t: '샘플', q: 'SELECT GAME_ID, GUID, PRODUCT_ID, PAYMT_AMT, COUNTRY_CD, PAYMT_DTM FROM COMN_SALES_TXN LIMIT 10' },
+  { t: '조인', q: 'SELECT u.GUID, u.USER_TYPE_ITG_CD, c.CHARACTER_NM, c.LEVEL, c.REP_POWER_VAL_D\nFROM GAME_COMN_USER_MST u\nJOIN GAME_COMN_CHARACTER_MST c ON u.GUID = c.GUID\nORDER BY c.REP_POWER_VAL_D DESC LIMIT 10' },
+  { t: 'ARPPU', q: 'SELECT GAME_ID, COUNT(DISTINCT GUID) AS 과금자수, SUM(PAYMT_AMT) AS 총매출,\n  ROUND(SUM(PAYMT_AMT)*1.0/COUNT(DISTINCT GUID)) AS ARPPU\nFROM COMN_SALES_TXN GROUP BY GAME_ID ORDER BY ARPPU DESC' },
+  { t: '3중조인', q: 'SELECT u.GUID, u.USER_TYPE_ITG_CD AS 유형, MAX(c.LEVEL) AS 최고레벨, u.ACM_PAYMT_AMT AS 누적결제\nFROM GAME_COMN_USER_MST u\nJOIN GAME_COMN_CHARACTER_MST c ON u.GUID=c.GUID\nWHERE u.PU_FLAG=1\nGROUP BY u.GUID HAVING MAX(c.LEVEL)>=80\nORDER BY u.ACM_PAYMT_AMT DESC LIMIT 8' },
+  { t: '재화 획득/소비', q: "SELECT i.ITEM_CATEGORY_CD AS 카테고리,\n  SUM(CASE WHEN g.CHANGE_DIV_CD='GET' THEN g.ITEM_CNT ELSE 0 END) AS 획득,\n  SUM(CASE WHEN g.CHANGE_DIV_CD='USE' THEN g.ITEM_CNT ELSE 0 END) AS 소비\nFROM GOODS_CHANGE_TXN g JOIN ITEM_DIM i ON g.ITEM_CD=i.ITEM_CD\nGROUP BY i.ITEM_CATEGORY_CD ORDER BY 획득 DESC" },
+  { t: 'CTE 피벗', q: "WITH pay AS (\n  SELECT FIRST_CONN_COUNTRY_CD AS 국가, USER_TYPE_ITG_CD AS 유형, ACM_PAYMT_AMT AS amt\n  FROM GAME_COMN_USER_MST WHERE PU_FLAG=1)\nSELECT 국가,\n  SUM(CASE WHEN 유형='RETAIN' THEN amt ELSE 0 END) AS RETAIN,\n  SUM(CASE WHEN 유형='RETURN' THEN amt ELSE 0 END) AS RETURN_,\n  SUM(amt) AS 합계\nFROM pay GROUP BY 국가 ORDER BY 합계 DESC" },
+  { t: '고래(서브쿼리)', q: 'SELECT GUID, USER_TYPE_ITG_CD AS 유형, FIRST_CONN_COUNTRY_CD AS 국가, ACM_PAYMT_AMT AS 누적결제\nFROM GAME_COMN_USER_MST\nWHERE ACM_PAYMT_AMT > (SELECT AVG(ACM_PAYMT_AMT) FROM GAME_COMN_USER_MST WHERE PU_FLAG=1)\nORDER BY ACM_PAYMT_AMT DESC LIMIT 10' },
+  { t: '아이템 매출', q: 'SELECT i.ITEM_NM AS 아이템, i.GRADE_CD AS 등급, COUNT(*) AS 판매건수, SUM(s.PAYMT_AMT) AS 매출\nFROM COMN_SALES_TXN s JOIN ITEM_DIM i ON s.PRODUCT_ID=i.ITEM_CD\nGROUP BY i.ITEM_CD ORDER BY 매출 DESC LIMIT 8' },
+  { t: '캐릭터수×결제', q: 'SELECT u.USER_TYPE_ITG_CD AS 유형, ROUND(AVG(cc.cnt),2) AS 평균캐릭터수, ROUND(AVG(u.ACM_PAYMT_AMT)) AS 평균결제\nFROM GAME_COMN_USER_MST u\nJOIN (SELECT GUID, COUNT(*) cnt FROM GAME_COMN_CHARACTER_MST GROUP BY GUID) cc ON u.GUID=cc.GUID\nGROUP BY u.USER_TYPE_ITG_CD ORDER BY 평균결제 DESC' },
+];
+function renderDbxExamples(){
+  var box=document.getElementById('dbxExamples'); if(!box) return;
+  box.innerHTML=DBX_EXAMPLES.map(function(e,i){
+    return '<span class="exq" onclick="fillDbxSql('+i+')"><b>'+esc(e.t)+'</b>▶</span>';
+  }).join('');
+}
+function fillDbxSql(i){
+  document.getElementById('dbxSql').value=DBX_EXAMPLES[i].q;
+  runDbxSql();
+}
+function closeDbx(){ document.getElementById('dbxModal').classList.remove('open'); setTimeout(function(){ if(cy){ cy.resize(); cy.fit(undefined,40); } },120); }
+async function seedDb(){
+  const s=document.getElementById('dbxStatus'); s.textContent='시드 중…';
+  try{ const r=await fetch('/megs/db/seed',{method:'POST'}); const d=await r.json();
+    const total=Object.values(d.counts||{}).reduce((a,b)=>a+b,0);
+    s.textContent=`✓ ${Object.keys(d.counts||{}).length}개 테이블 · ${total.toLocaleString()}행 생성`;
+    loadDbxTables();
+  }catch(e){ s.textContent='시드 실패: '+e; }
+}
+async function loadDbxTables(){
+  const box=document.getElementById('dbxTables');
+  try{
+    const r=await fetch('/megs/db/tables'); const d=await r.json();
+    if(!d.ok||!d.tables.length){ box.innerHTML='<div class="pf-empty">소스 DB를 먼저 시드하세요.</div>'; return; }
+    // 소스 색: SG(스마일게이트)는 초록/청록/노랑, MEGS는 하늘/보라/분홍
+    const srcColor=(lyr)=>{
+      if(/^SG /i.test(lyr)){ return /snowflake/i.test(lyr)?'#5eead4':/custom|lakehouse|s3|glue/i.test(lyr)?'#fcd34d':'#86efac'; }
+      return /snowflake/i.test(lyr)?'#c4b5fd':/lakehouse|s3|glue/i.test(lyr)?'#fca5a5':'#7dd3fc';
+    };
+    // 고객별 그룹핑: SG_ prefix = 스마일게이트, 그 외 = MEGS Studio
+    const groups={};
+    d.tables.forEach(t=>{
+      const cust = /^SG_/.test(t.table) ? '스마일게이트 (카제나)' : 'MEGS Studio';
+      (groups[cust]=groups[cust]||[]).push(t);
+    });
+    const tbHtml=(t)=>`<div class="tb" onclick="showTable('${t.table}',this)">
+      <div><span class="lyr"><span class="src-dot" style="background:${srcColor(t.layer||'')}"></span>${esc(t.layer||'')}</span></div>
+      <div class="nm">${esc(t.table)}</div>
+      <div class="ko">${esc(t.korean||'')}</div>
+      <div class="mt">${t.rows.toLocaleString()}행 · ${t.columns}컬럼</div></div>`;
+    const order=['MEGS Studio','스마일게이트 (카제나)'];
+    box.innerHTML=order.filter(c=>groups[c]).map(cust=>{
+      const rows=groups[cust].reduce((s,t)=>s+t.rows,0);
+      const dot = cust.startsWith('스마일') ? '#86efac' : '#7dd3fc';
+      return `<div class="cust-hdr"><span class="cust-dot" style="background:${dot}"></span>${esc(cust)}`+
+             `<span class="cust-meta">${groups[cust].length}개 테이블 · ${rows.toLocaleString()}행</span></div>`+
+             groups[cust].map(tbHtml).join('');
+    }).join('');
+  }catch(e){ box.innerHTML='<div class="pf-empty">로드 실패</div>'; }
+}
+async function showTable(tbl,el){
+  document.querySelectorAll('#dbxTables .tb').forEach(x=>x.classList.remove('on'));
+  if(el) el.classList.add('on'); DBX_CUR=tbl;
+  const r=await fetch('/megs/db/table/'+encodeURIComponent(tbl)+'?limit=50'); const d=await r.json();
+  if(!d.ok) return;
+  document.getElementById('dbxTblName').textContent=d.table;
+  document.getElementById('dbxTblCm').textContent=`${d.total.toLocaleString()}행 중 ${d.shown}행 미리보기`;
+  document.getElementById('dbxSchema').innerHTML=d.schema.map(c=>
+    `<span class="dbx-col ${c.pk?'pk':''}">${c.pk?'🔑 ':''}${esc(c.name)}<span class="ty">${esc(c.type)}</span></span>`).join('');
+  renderRows(d.schema.map(c=>c.name), d.rows);
+}
+function renderRows(cols, rows){
+  const data=document.getElementById('dbxData');
+  if(!rows.length){ data.innerHTML='<div class="pf-empty">데이터 없음</div>'; return; }
+  const head='<tr>'+cols.map(c=>`<th>${esc(c)}</th>`).join('')+'</tr>';
+  const body=rows.map(r=>'<tr>'+cols.map(c=>`<td title="${esc(String(r[c]??''))}">${esc(String(r[c]??''))}</td>`).join('')+'</tr>').join('');
+  data.innerHTML=`<table class="dbx-tbl"><thead>${head}</thead><tbody>${body}</tbody></table>`;
+}
+async function runDbxSql(){
+  const sql=document.getElementById('dbxSql').value.trim(); if(!sql) return;
+  const r=await fetch('/megs/db/query',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sql})});
+  const d=await r.json();
+  document.getElementById('dbxTblName').textContent='SQL 결과';
+  document.getElementById('dbxTblCm').textContent=d.ok?`${d.count}행`:('오류: '+d.error);
+  document.getElementById('dbxSchema').innerHTML='';
+  if(d.ok) renderRows(d.columns, d.rows);
+  else document.getElementById('dbxData').innerHTML=`<div class="pf-empty">${esc(d.error)}</div>`;
+}
+
+/* ===== 파이프라인 ===== */
+function openPipe(){ document.getElementById('pipeModal').classList.add('open'); }
+function closePipe(){ document.getElementById('pipeModal').classList.remove('open'); setTimeout(function(){ if(cy){ cy.resize(); cy.fit(undefined,40); } },120); }
+function pstepDone(id,next){ const s=document.getElementById(id); s.classList.add('done'); s.classList.remove('active');
+  if(next){ const n=document.getElementById(next); n.classList.add('active'); const b=n.querySelector('.go'); if(b) b.disabled=false; } }
+function showOut(id,txt){ const o=document.getElementById(id); o.classList.add('on'); o.innerHTML=txt; }
+async function pipeSeed(){
+  showOut('po1','시드 중…');
+  const r=await fetch('/megs/db/seed',{method:'POST'}); const d=await r.json();
+  const rows=Object.entries(d.counts||{}).map(([k,v])=>`  <span class="kv">${k}</span>: ${v.toLocaleString()}행`).join('\n');
+  showOut('po1','✓ 소스 DB 생성 완료\n'+rows);
+  pstepDone('ps1','ps2');
+}
+async function pipeMeta(){
+  showOut('po2','메타 생성 중…');
+  const r=await fetch('/megs/meta/generate',{method:'POST'}); const d=await r.json();
+  const m=d.metadata; const nc=m.tables.reduce((a,t)=>a+t.columns.length,0);
+  const roleAgg={};
+  m.tables.forEach(t=>t.columns.forEach(c=>{roleAgg[c.role]=(roleAgg[c.role]||0)+1;}));
+  const roles=Object.entries(roleAgg).map(([k,v])=>`  <span class="kv">${k}</span>: ${v}`).join('\n');
+  showOut('po2',`✓ ${m.table_count}개 테이블 · ${nc}개 컬럼 메타 추출\n[컬럼 역할 자동 분류]\n${roles}`);
+  pstepDone('ps2','ps3');
+}
+async function pipeInfer(){
+  showOut('po3','온톨로지 추론 중…');
+  const r=await fetch('/megs/ontology/infer',{method:'POST'}); const d=await r.json();
+  const o=d.ontology;
+  const ents=o.entities.map(e=>`  <span class="kv">${e.entity}</span> ← ${e.source_table} (${e.row_count}행)`).join('\n');
+  const rels=o.relations.map(x=>`  <span class="kv">${x.from} -[${x.rel}]-> ${x.to}</span> (${x.cardinality})`).join('\n');
+  showOut('po3',`✓ 엔티티 ${o.entities.length}종\n${ents}\n\n✓ 관계 ${o.relations.length}종\n${rels}`);
+  pstepDone('ps3','ps4');
+}
+async function pipePromote(){
+  showOut('po4','시맨틱 레이어 구축 중…');
+  const r=await fetch('/megs/ontology/promote',{method:'POST'}); const d=await r.json();
+  const sl=d.semantic_layer||{ents:{},relations:[]};
+  const ents=Object.entries(sl.entities||{}).map(([k,m])=>`  <span class="kv">${k}</span> → ${m.table}`).join('\n');
+  const rels=(sl.relations||[]).map(r=>`  <span class="kv">${r.rel}</span>: ${r.from}⨝${r.to} (${r.join[0]}=${r.join[1]})`).join('\n');
+  showOut('po4',`✓ 시맨틱 레이어 구축 완료 — 엔티티 ${d.entities}종 · 관계 ${d.relations}종\n\n[엔티티 → 원본 테이블 매핑]\n${ents}\n\n[관계 → 조인키]\n${rels}\n\n※ 데이터는 원본 DW에 그대로 — 그래프엔 스키마(T-Box)만 표시됩니다.\n→ 아래에서 자연어로 질의하면 이 매핑으로 SQL을 생성해 원본 DB에 실행합니다.`);
+  pstepDone('ps4',null);
+}
+function nlqFill(el){ document.getElementById('nlqInput').value=el.textContent.trim(); }
+async function runNlq(){
+  const q=document.getElementById('nlqInput').value.trim(); if(!q) return;
+  const box=document.getElementById('nlqRes'); box.innerHTML='<div class="pf-empty">질의 중…</div>';
+  const r=await fetch('/megs/nlq',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q})});
+  const d=await r.json();
+  if(!d.ok){ box.innerHTML=`<div class="pf-empty">${esc(d.error||'실패')}</div>`+(d.sql?`<pre style="background:#0a0f16;border:1px solid var(--line);border-radius:6px;padding:8px;font-size:11px;color:#f7b955;overflow:auto;margin-top:6px">${esc(d.sql)}</pre>`:''); return; }
+  const cols=d.columns||[]; const rows=d.rows||[];
+  const head='<tr>'+cols.map(c=>`<th>${esc(c)}</th>`).join('')+'</tr>';
+  const body=rows.map(rw=>'<tr>'+rw.map(v=>`<td>${esc(String(v??''))}</td>`).join('')+'</tr>').join('');
+  box.innerHTML=`<div style="font-size:11px;color:var(--accent);margin-bottom:6px">✓ ${esc(d.matched)} · ${d.count}건</div>
+    <div style="font-size:10.5px;color:var(--accent2);margin-bottom:4px">① 온톨로지 활용 (개념 → 원본 테이블/조인)</div>
+    <pre style="background:#0a0f16;border:1px solid #274a6e;border-radius:6px;padding:8px;font-size:10.5px;color:#9ad;overflow:auto;white-space:pre-wrap">${esc(d.semantic_trace||'')}</pre>
+    <div style="font-size:10.5px;color:var(--warn);margin:8px 0 4px">② 생성된 SQL (원본 DW에 실행)</div>
+    <pre style="background:#0a0f16;border:1px solid #5e4a1d;border-radius:6px;padding:8px;font-size:11px;color:#f7cf8f;overflow:auto;white-space:pre">${esc(d.sql)}</pre>
+    <div style="font-size:10.5px;color:var(--accent);margin:8px 0 4px">③ 원본 DB 실행 결과</div>
+    <div style="max-height:200px;overflow:auto"><table class="dbx-tbl"><thead>${head}</thead><tbody>${body}</tbody></table></div>`;
 }
 
 initCy();loadPanels();connect();

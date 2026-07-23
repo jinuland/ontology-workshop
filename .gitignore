@@ -4,6 +4,10 @@ workshop.kuzu
 workshop.kuzu.wal
 *.kuzu
 *.kuzu.wal
+*.db
+megs_source.db
+.DS_Store
+downloads/
 exports/
 .venv/
 *.egg-info/
@@ -15,3 +19,15 @@ workshop_snapshot.json
 workshop_snapshot.html
 workshop_report.*
 HANDOFF.md
+
+# 고객 실제 자료 — 절대 커밋 금지 (테이블명세서·시나리오·분석·발표자료·시드)
+*.xlsx
+*.xls
+*.pptx
+static/seed_smilegate.json
+static/seed_*.json
+static/ontology_analysis.md
+docs/wemade/*.pptx
+
+# 발표자료 빌더 — 워크샵 재현과 무관
+.deckbuild/

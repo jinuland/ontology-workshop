@@ -434,6 +434,153 @@ def _mock_sources(text: str, ctx: dict) -> dict:
     return {"available": avail, "to_be_sourced": tbs}
 
 
+# ---- 7. simulate_persona --------------------------------------------------
+# 게임 유저 페르소나의 이벤트 반응 예측.
+# user_text = 이벤트 설명(신규 서비스/마케팅/캐시아이템),
+# ctx.persona = 페르소나 프로필, ctx.behavior = 그래프에서 집계한 행동 근거.
+PERSONA_SYS = _json_only(
+    "너는 게임 유저 리서처다. 주어진 페르소나 프로필과 그래프에서 집계한 행동 근거"
+    "(플레이 장르·구매 유형·평균 결제액·커뮤니티 감성)를 토대로, 게임사가 제시한 "
+    "이벤트(신규 서비스/마케팅/캐시아이템)에 대해 이 페르소나가 보일 반응을 "
+    "1인칭으로 예측한다. 반드시 제공된 행동 근거에만 기반해 추론하고, "
+    "근거 없는 단정은 피한다. "
+    "stance는 긍정|중립|부정 중 하나, purchase_intent는 높음|중간|낮음|없음 중 하나. "
+    "스키마: {\"persona\":\"...\",\"stance\":\"긍정|중립|부정\","
+    "\"answer\":\"이 페르소나가 1인칭으로 말할 법한 답변\","
+    "\"reasoning\":\"왜 그렇게 반응하는지 그래프 근거 기반 설명\","
+    "\"purchase_intent\":\"높음|중간|낮음|없음\",\"key_signals\":[\"근거1\",\"근거2\"]}"
+)
+
+# 이벤트 텍스트에서 캐시아이템 성격을 추정(mock 폴백용).
+# 우선순위 순서로 검사한다 — "배틀패스 ... 대폭 강화" 같은 마케팅 문구의
+# 일반 동사 '강화'가 강화아이템으로 오판되지 않도록 패스/확률형/코스메틱을 먼저 본다.
+_EVENT_KIND_ORDER = [
+    (("배틀패스", "시즌패스", "시즌권"), "패스"),
+    (("확률", "뽑기", "가챠", "랜덤박스", "랜덤 박스"), "확률형"),
+    (("스킨", "코스메틱", "외형", "이모트", "감정표현", "콜라보", "치장"), "코스메틱"),
+    (("강화 주문서", "강화권", "강화 스크롤", "강화석", "장비 강화", "아이템 강화"), "강화"),
+    (("인벤토리", "편의 기능", "자동사냥", "자동 사냥", "이용권"), "편의"),
+    (("패스",), "패스"),  # 단독 '패스'는 위 구체 키워드 뒤에 둔다
+]
+
+
+def _event_kind(text: str) -> str:
+    for kws, kind in _EVENT_KIND_ORDER:
+        if any(kw in text for kw in kws):
+            return kind
+    return "기타"
+
+
+def _first_price(text: str) -> int | None:
+    m = re.search(r"([0-9][0-9,\.]{2,})\s*원", text)
+    if not m:
+        m = re.search(r"([0-9][0-9,\.]{2,})", text)
+    if not m:
+        return None
+    try:
+        return int(m.group(1).replace(",", "").replace(".", ""))
+    except ValueError:
+        return None
+
+
+def _mock_persona(text: str, ctx: dict) -> dict:
+    """오프라인 폴백: 페르소나 spend_tier·price_sensitivity·동기와
+    이벤트 아이템 성격을 규칙으로 결합해 예상 반응을 만든다."""
+    p = ctx.get("persona", {}) or {}
+    b = ctx.get("behavior", {}) or {}
+    name = p.get("name", "페르소나")
+    tier = p.get("spend_tier", "")
+    sens = p.get("price_sensitivity", "")
+    motive = p.get("motivation", "")
+    # 이벤트 종류·가격은 이벤트 문장에서만 판별한다. 전체 payload(text)에는
+    # 페르소나의 커뮤니티 토픽 등이 섞여 있어 오판하므로 ctx.event를 우선 사용.
+    event = ctx.get("event") or text
+    kind = _event_kind(event)
+    price = _first_price(event)
+    buy_types = set(b.get("purchase_types", []) or [])
+    sent = b.get("community_sentiment", {}) or {}
+    neg = sent.get("부정", 0)
+
+    signals = []
+    if tier:
+        signals.append(f"과금성향 {tier}")
+    if buy_types:
+        signals.append(f"과거 구매유형 {'/'.join(sorted(buy_types))}")
+    if motive:
+        signals.append(f"핵심동기 {motive}")
+    if price:
+        signals.append(f"제시가 {price:,}원")
+
+    # 기본값
+    stance, intent = "중립", "낮음"
+    answer = f"{name} 관점에서는 좀 더 정보가 필요해요."
+    reason = "행동 근거가 충분치 않아 보수적으로 판단."
+
+    is_whale = tier in ("헤비", "미들") and sens in ("매우낮음", "낮음")
+    is_f2p = tier == "무과금" or sens in ("높음", "매우높음")
+    likes_cosmetic = ("코스메틱" in buy_types) or "수집" in motive or "자기표현" in motive
+
+    if kind in ("강화", "확률형"):
+        if is_f2p:
+            stance, intent = "부정", "없음"
+            answer = ("또 확률형 강화네요. 이건 결국 지갑 싸움이라 무과금은 밀려요. "
+                      "공정성 해치면 접겠다는 사람 많을 겁니다.")
+            reason = ("무과금/고가격민감 + 커뮤니티 P2W 비판 이력 → 페이투윈성 "
+                      "확률·강화 상품에 강한 거부 반응.")
+            if neg:
+                signals.append("커뮤니티 P2W 부정여론 보유")
+        elif is_whale and ("경쟁" in motive or "확률형" in buy_types or "강화" in buy_types):
+            stance, intent = "긍정", "높음"
+            answer = ("우위를 살 수 있으면 삽니다. 다만 확률은 투명하게 공개해 주세요. "
+                      "랭킹에 의미 있는 차이면 가격은 크게 안 따져요.")
+            reason = ("헤비과금 + 경쟁동기 + 강화/확률형 구매이력 → 경쟁우위 상품에 "
+                      "높은 지불의사. 단 확률 투명성은 조건.")
+        else:
+            stance, intent = "중립", "낮음"
+            answer = "성능 위주 상품은 제 취향은 아니에요. 외형이면 모를까."
+            reason = "코스메틱 중심 소비라 강화·확률형 성능 상품엔 미온적."
+    elif kind in ("코스메틱",):
+        if likes_cosmetic:
+            stance, intent = "긍정", "높음"
+            answer = ("디자인 예쁘면 바로 질러요. 한정/콜라보면 더 좋고요. "
+                      "가격보다 퀄리티랑 희소성이 중요해요.")
+            reason = ("코스메틱 구매이력 + 수집·자기표현 동기 + 커뮤니티 호평 → "
+                      "외형 상품에 높은 호응.")
+        elif is_whale:
+            stance, intent = "중립", "중간"
+            answer = "외형은 성능만큼 급하진 않지만, 멋있으면 같이 삽니다."
+            reason = "성능 우선이지만 여력이 있어 부가 구매 가능."
+        else:
+            stance, intent = "중립", "낮음"
+            answer = "예쁜 건 알겠는데 돈 주고 살 정도는 아니에요."
+            reason = "무과금 성향 → 외형 상품 지불의사 낮음."
+    elif kind == "패스":
+        if is_f2p:
+            stance, intent = "중립", "낮음"
+            answer = ("가성비 좋으면 시즌패스 하나는 고려해요. 무료 트랙이 부실하면 안 해요.")
+            reason = "무과금도 가성비형 패스는 진입 가능. 무료 보상 품질이 관건."
+        else:
+            stance, intent = "긍정", "중간"
+            answer = "패스는 기본으로 끊어요. 효율 좋잖아요."
+            reason = "지속 플레이 + 결제습관 → 패스형 상품 수용도 높음."
+    else:
+        # 일반 서비스/마케팅 이벤트
+        if is_f2p:
+            stance = "중립"
+            answer = "공정하게만 가면 환영이에요. 과금 유도면 바로 등 돌립니다."
+            reason = "공정성 민감 페르소나 — 비과금적 가치 제안이면 우호적."
+        elif is_whale:
+            stance, intent = "긍정", "중간"
+            answer = "혜택 명확하면 참여해요. VIP/고래 대우면 더 좋고요."
+            reason = "헤비과금 — 명확한 보상·우대가 있으면 적극 반응."
+
+    return {
+        "persona": name, "stance": stance, "answer": answer,
+        "reasoning": reason, "purchase_intent": intent,
+        "key_signals": signals,
+    }
+
+
 SKILLS: dict[str, Skill] = {
     "extract_entities": Skill("extract_entities", ENTITY_SYS, _mock_entities),
     "define_relations": Skill("define_relations", RELATION_SYS, _mock_relations),
@@ -441,6 +588,7 @@ SKILLS: dict[str, Skill] = {
     "analyze_gaps": Skill("analyze_gaps", GAP_SYS, _mock_gaps),
     "verify_query": Skill("verify_query", QUERY_SYS, _mock_query),
     "map_data_sources": Skill("map_data_sources", SOURCE_SYS, _mock_sources),
+    "simulate_persona": Skill("simulate_persona", PERSONA_SYS, _mock_persona),
 }
 
 
